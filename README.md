@@ -6,7 +6,7 @@ A one-page web tool that builds the monthly **Material Received & Microtek Schem
 
 ## How to use
 
-1. Fill in **Your business** once: address, GSTIN and phone number. These print on the PDF letterhead.
+1. Fill in **Your business** once: address, GSTIN, phone number and email. These print on the PDF letterhead.
 2. Pick the **month** and **supplier**. Supplier GSTIN and address are optional.
 3. Type each invoice in the table: date, invoice number, basic amount and invoice total.
    - GST is worked out as invoice total minus basic amount.
