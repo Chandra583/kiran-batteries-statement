@@ -7,11 +7,11 @@
 <meta name="claude:search" content="A spreadsheet-style table for entering a month's supplier invoices (date, invoice number, basic amount and invoice total) that builds a material received, GST and scheme statement. Business GSTIN, address, phone number and email and the supplier GSTIN and address print on the letterhead, GST at 18% is worked out per invoice, totals and free-trolley scheme slabs are counted, and an A4 preview updates as you type. The statement downloads as a PDF, like an invoice register or purchase statement generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a111e);--ink:light-dark(#0f172a,#e6edf7);--mute:light-dark(#526071,#97a6ba);
---line:light-dark(#dbe2ec,#233148);--card:light-dark(#f2f6fc,#0f1a2c);--field:light-dark(#ffffff,#08101c);
+--bg:light-dark(#fafafa,#0a111e);--surface:light-dark(#ffffff,#0d1626);--ink:light-dark(#0f172a,#e6edf7);--mute:light-dark(#526071,#97a6ba);
+--line:light-dark(#dbe2ec,#233148);--card:light-dark(#ffffff,#0f1a2c);--field:light-dark(#ffffff,#08101c);
 --zebra:light-dark(#f7f9fd,#0d1727);--calc:light-dark(#e6effb,#12284a);--tot:light-dark(#e2ebf7,#15305a);
 --focus:light-dark(#fff5d6,#2b2208);--warn:light-dark(#b42318,#ff8f80);--warnbg:light-dark(#fdecea,#3b1412);
 --navy:#0f3460;--navy-2:#16457d;--gold:#e3a21a;--gold-2:#f0b532;--gold-soft:#f6d27a;--green:#15803d;
@@ -19,11 +19,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,Helvetica,Arial,sans-serif;overflow-x:clip}
 .in{max-width:1240px;margin:0 auto;padding-left:max(16px,3.5vw);padding-right:max(16px,3.5vw)}
 .top{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
 .top .in{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
-.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;--claude-color:#ffffff;--claude-background:rgba(255,255,255,.12);--claude-radius:8px;--claude-height:44px;--claude-font-family:"IBM Plex Sans",Helvetica,Arial,sans-serif}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;--claude-color:#ffffff;--claude-background:rgba(255,255,255,.12);--claude-radius:8px;--claude-height:44px;--claude-font-family:Poppins,Helvetica,Arial,sans-serif}
 .brand{display:block;font-size:22px;font-weight:700;line-height:1.15;letter-spacing:.03em}
 .sub{font-size:14px;color:var(--gold-soft)}
 main{padding-top:28px;padding-bottom:56px}
@@ -49,15 +49,15 @@ legend{font-size:16px;font-weight:700;color:var(--navy-ink);padding:0 6px;margin
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;cursor:pointer}
 .btn:disabled{opacity:.4;cursor:default}
-.ghost{background:var(--bg);border-color:var(--line);color:var(--ink)}
-.ghost:not(:disabled):hover{background:var(--card)}
+.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.ghost:not(:disabled):hover{background:var(--zebra)}
 .primary{background:var(--navy);color:#fff;font-size:16px}
 .primary:hover{background:var(--navy-2)}
 .light{background:var(--gold);color:#0f172a}
 .light:hover{background:var(--gold-2)}
-.add{display:block;width:100%;margin-top:10px;background:var(--bg);color:var(--gold-ink);border:1px dashed var(--gold)}
+.add{display:block;width:100%;margin-top:10px;background:var(--surface);color:var(--gold-ink);border:1px dashed var(--gold)}
 .add:hover{background:var(--focus)}
-.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 table.grid{width:100%;min-width:690px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
 .grid th{background:var(--navy);color:#fff;font-size:13px;font-weight:600;text-align:left;padding:12px 10px;line-height:1.25;vertical-align:bottom}
 .grid th.n,.grid td.n{text-align:right}
@@ -75,12 +75,13 @@ table.grid{width:100%;min-width:690px;border-collapse:collapse;table-layout:fixe
 .grid td.x{text-align:center}
 .del{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
 .del:hover{color:var(--warn);background:var(--warnbg)}
+fieldset{box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .fine{font-size:13px;color:var(--mute);margin:12px 0 0}
 .checks{margin-top:12px;font-size:14px}
 .checks ul{margin:0;padding:12px 16px 12px 34px;background:var(--warnbg);color:var(--warn);border-radius:10px}
 .checks p{margin:0;color:var(--green-ink);font-weight:600}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin:24px 0 44px}
-.keys div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.keys div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
 .keys small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
 .keys b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
 .keys .tot{background:var(--navy);border-color:var(--navy);color:#fff}
