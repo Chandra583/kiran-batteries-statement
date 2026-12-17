@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiran Batteries statement maker</title>
+<meta name="claude:search" content="A spreadsheet-style table for entering a month's supplier invoices (date, invoice number, basic amount and invoice total) that builds a material received, GST and scheme statement. Business GSTIN, address and phone number and the supplier GSTIN and address print on the letterhead, GST at 18% is worked out per invoice, totals and free-trolley scheme slabs are counted, and an A4 preview updates as you type. The statement downloads as a PDF, like an invoice register or purchase statement generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f141b);--ink:light-dark(#121821,#e6ebf1);--mute:light-dark(#5a6472,#9ba7b5);
+--line:light-dark(#dfe3e8,#283240);--card:light-dark(#fbf8f1,#151d27);--field:light-dark(#ffffff,#0c1117);
+--zebra:light-dark(#fbf8f1,#131a23);--calc:light-dark(#eaf1f8,#16263a);--tot:light-dark(#e7edf5,#1b2a3d);
+--focus:light-dark(#fff6df,#2b2413);--navy:#1c3553;--gold:#b8923c;
+--navy-ink:light-dark(#1c3553,#b9cbe3);--gold-ink:light-dark(#8a6a22,#e0bd6b);
+--green:#2f6b3a;--green-ink:light-dark(#2f6b3a,#8fd0a2);--warn:light-dark(#b42318,#ff8f80);--warnbg:light-dark(#fdecea,#351714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:0 auto;padding-left:max(16px,3.5vw);padding-right:max(16px,3.5vw)}
+.top{background:#1c3553;color:#fff;border-bottom:3px solid #b8923c}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;--claude-color:#ffffff;--claude-background:rgba(255,255,255,.12);--claude-radius:8px;--claude-height:44px;--claude-font-family:Inter,Helvetica,Arial,sans-serif}
+.brand{display:block;font-size:22px;font-weight:800;line-height:1.15;letter-spacing:.01em}
+.sub{font-size:14px;color:#e0c88f}
+main{padding-top:28px;padding-bottom:56px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 10px;color:var(--navy-ink);font-weight:700}
+h2{font-size:19px;line-height:1.3;margin:0;font-weight:700;color:var(--navy-ink)}
+.lede{margin:0 0 24px;color:var(--mute);max-width:66ch}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+textarea{resize:vertical;min-height:68px;line-height:1.4}
+input.n{text-align:right;font-variant-numeric:tabular-nums}
+input.up{text-transform:uppercase;letter-spacing:.04em}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.7}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #b8923c;outline-offset:2px}
+.hint{display:block;margin-top:4px;font-size:13px;font-weight:400;color:var(--mute)}
+.hint.bad{color:var(--warn)}.hint.good{color:var(--green-ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:36px}
+fieldset{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-content:start}
+legend{font-size:16px;font-weight:700;color:var(--navy-ink);padding:0 6px;margin-left:-6px}
+.full{grid-column:1/-1}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar h2 span{color:var(--mute);font-weight:500}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.ghost{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.ghost:not(:disabled):hover{background:var(--card)}
+.primary{background:#1c3553;color:#fff;font-size:16px}
+.primary:hover{background:#244368}
+.light{background:#fff;color:#1c3553}
+.add{display:block;width:100%;margin-top:10px;background:var(--bg);color:var(--gold-ink);border:1px dashed var(--gold)}
+.add:hover{background:var(--focus)}
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+table.grid{width:100%;min-width:690px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.grid th{background:#1c3553;color:#fff;font-size:13px;font-weight:600;text-align:left;padding:12px 10px;line-height:1.25;vertical-align:bottom}
+.grid th.n,.grid td.n{text-align:right}
+.grid td{border-top:1px solid var(--line);padding:0;height:46px;vertical-align:middle}
+.grid tbody tr:nth-child(even) td{background:var(--zebra)}
+.grid td.no{color:var(--mute);text-align:center;font-size:13px}
+.grid td.calc,.grid tbody tr:nth-child(even) td.calc{background:var(--calc);padding:0 10px;font-weight:600;color:var(--navy-ink)}
+.grid td.calc.bad,.grid tbody tr:nth-child(even) td.calc.bad{background:var(--warnbg);color:var(--warn)}
+.grid input{height:46px;min-height:0;margin:0;border:0;border-radius:0;background:transparent;padding:0 10px}
+.grid td.n input{text-align:right}
+.grid input[type=date]{padding:0 4px 0 10px}
+.grid input:focus-visible{outline:none}
+.grid tbody td:focus-within,.grid tbody tr:nth-child(even) td:focus-within{background:var(--focus);box-shadow:inset 0 0 0 2px var(--gold)}
+.grid tfoot td{background:var(--tot);border-top:2px solid var(--gold);font-weight:700;color:var(--navy-ink);padding:12px 10px;height:auto}
+.grid td.x{text-align:center}
+.del{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+.del:hover{color:var(--warn);background:var(--warnbg)}
+.fine{font-size:13px;color:var(--mute);margin:12px 0 0}
+.checks{margin-top:12px;font-size:14px}
+.checks ul{margin:0;padding:12px 16px 12px 34px;background:var(--warnbg);color:var(--warn);border-radius:10px}
+.checks p{margin:0;color:var(--green-ink);font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin:24px 0 44px}
+.keys div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.keys small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.keys b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+.keys .tot{background:#1c3553;border-color:#1c3553;color:#fff}
+.keys .tot small{color:#e0c88f}
+.keys .win{background:#2f6b3a;border-color:#2f6b3a;color:#fff}
+.keys .win small{color:#cfe8d5}
+.keys .win span{font-size:13px;color:#dcefe1}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ph span{font-size:14px;color:var(--mute);margin-left:8px;font-weight:500}
+.paper{display:grid;gap:18px;max-width:760px;margin:0 auto}
+.paper canvas{display:block;width:100%;height:auto;aspect-ratio:210/297;background:#fff;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(15,25,40,.16)}
+.msg{min-height:1.5em;font-size:14px;color:var(--mute);margin:0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><span class="brand">KIRAN BATTERIES</span><span class="sub">Material received &amp; scheme statement</span></div>
+  <div class="tools"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><button id="dl1" class="btn light" type="button">Download PDF</button></div>
+</div></header>
+
+<main class="in">
+  <h1>Monthly statement</h1>
+  <p class="lede">Fill in your details once, then type each invoice into the table. GST is the invoice total minus the basic amount. The totals, free trolleys and the PDF preview below update as you type.</p>
+
+  <div class="cards">
+    <fieldset>
+      <legend>Your business</legend>
+      <label class="full" for="addr">Address<textarea id="addr" rows="2" placeholder="Shop address, area, city, PIN code"></textarea><span class="hint">Printed at the top right of the PDF. Use a new line for each line.</span></label>
+      <label for="gstin">GSTIN<input id="gstin" class="up" type="text" maxlength="15" autocomplete="off" spellcheck="false" placeholder="15-character GSTIN"><span class="hint" id="gstin-hint"></span></label>
+      <label for="phone">Phone<input id="phone" type="tel" autocomplete="off" placeholder="Shop phone number"><span class="hint">Printed under the address. Separate two numbers with a comma.</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>This statement</legend>
+      <label for="month">Month<input id="month" type="month"></label>
+      <label for="supplier">Supplier<input id="supplier" type="text" autocomplete="off"></label>
+      <label for="supGstin">Supplier GSTIN<input id="supGstin" class="up" type="text" maxlength="15" autocomplete="off" spellcheck="false" placeholder="Optional"><span class="hint" id="supGstin-hint"></span></label>
+      <label for="slab">1 free trolley for every (&#8377; basic)<input id="slab" type="text" inputmode="numeric" class="n"></label>
+      <label class="full" for="supAddr">Supplier address<textarea id="supAddr" rows="2" placeholder="Optional"></textarea></label>
+    </fieldset>
+  </div>
+
+  <section>
+    <div class="bar">
+      <h2>Invoices <span id="count"></span></h2>
+      <div class="acts">
+        <button id="sort" class="btn ghost" type="button">Sort by date</button>
+        <button id="undo" class="btn ghost" type="button" disabled>Undo</button>
+        <button id="newm" class="btn ghost" type="button">Start next month</button>
+      </div>
+    </div>
+    <div class="sheet">
+      <table class="grid">
+        <colgroup><col style="width:44px"><col style="width:25%"><col style="width:20%"><col style="width:17%"><col style="width:17%"><col style="width:15%"><col style="width:50px"></colgroup>
+        <thead><tr><th>#</th><th>Date</th><th>Invoice no.</th><th class="n">Basic amount (&#8377;)</th><th class="n">Invoice total (&#8377;)</th><th class="n">GST 18% (&#8377;)</th><th><span style="position:absolute;clip-path:inset(50%)">Remove</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td></td><td colspan="2">Total</td><td class="n" id="fB"></td><td class="n" id="fT"></td><td class="n" id="fG"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <button id="add" class="btn add" type="button">+ Add invoice</button>
+    <p class="fine">Leave invoice total empty to use basic + 18%. Press Enter to go to the next row. Everything you type is kept in this browser.</p>
+    <div id="checks" class="checks" aria-live="polite"></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section>
+    <div class="ph">
+      <h2>PDF preview<span id="pages"></span></h2>
+      <button id="dl2" class="btn primary" type="button">Download PDF</button>
+    </div>
+    <p id="msg" class="msg" role="status"></p>
+    <div id="paper" class="paper"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const KEY = 'kb-statement-v1';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SETTINGS = {addr: 'Yelahanka & Doddaballapura, Bengaluru', gstin: '', phone: '', supGstin: '', supAddr: ''};
+const DEF = {month:'2026-11', supplier:'Microtek', slab:'30000', ...SETTINGS, next:9, rows:[
+  {id:1,date:'2026-11-05',inv:'102000 6443',basic:'63744',total:'75218'},
+  {id:2,date:'2026-11-11',inv:'102000 6572',basic:'233290',total:'275282'},
+  {id:3,date:'2026-11-11',inv:'102000 6573',basic:'464565',total:'548187'},
+  {id:4,date:'2026-11-12',inv:'102000 6579',basic:'106395',total:'125546'},
+  {id:5,date:'2026-11-25',inv:'102000 7023',basic:'233880',total:'275978'},
+  {id:6,date:'2026-11-25',inv:'102000 7024',basic:'332416',total:'392251'},
+  {id:7,date:'2026-11-25',inv:'102000 7025',basic:'84740',total:'99993'},
+  {id:8,date:'2026-11-30',inv:'102000 7257',basic:'124530',total:'146945'}]};
+const FIELDS = ['month', 'supplier', 'slab', 'addr', 'gstin', 'phone', 'supGstin', 'supAddr'];
+const GST_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = s => { const v = parseFloat(String(s ?? '').replace(/[,\s₹]/g, '')); return Number.isFinite(v) ? v : NaN; };
+const inr = n => Math.round(n).toLocaleString('en-IN');
+const monthLabel = m => { const [y, mo] = String(m || '').split('-').map(Number); return y && mo >= 1 && mo <= 12 ? MONTHS[mo-1] + ' ' + y : ''; };
+const dmy = d => { const p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+const clean = s => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').trim();
+const msg = t => { $('msg').textContent = t; };
+const valid = s => s && Array.isArray(s.rows) && typeof s.next === 'number';
+
+let state, undo = [];
+
+/* ---------- numbers ---------- */
+function calc(r) {
+  const b = num(r.basic);
+  if (!Number.isFinite(b)) return null;
+  const B = Math.round(b), tt = String(r.total ?? '').trim();
+  const t = tt ? num(tt) : B * 1.18;
+  if (!Number.isFinite(t)) return null;
+  const T = Math.round(t);
+  return {b: B, t: T, g: T - B, auto: !tt};
+}
+function warnOf(r) {
+  const c = calc(r);
+  if (c) {
+    if (c.t < c.b) return 'invoice total is less than the basic amount';
+    if (Math.abs(c.g - c.b * 0.18) > 1.5) return 'GST is ' + inr(c.g) + ', but 18% of the basic amount is ' + inr(c.b * 0.18);
+    return '';
+  }
+  if (String(r.basic || '').trim()) return 'the basic amount is not a number';
+  if (String(r.total || '').trim() || String(r.inv || '').trim()) return 'enter the basic amount';
+  return '';
+}
+function data() {
+  const rows = [];
+  for (const r of state.rows) { const c = calc(r); if (c) rows.push({date: dmy(r.date), inv: clean(r.inv), ...c}); }
+  const B = rows.reduce((a, r) => a + r.b, 0), G = rows.reduce((a, r) => a + r.g, 0), T = rows.reduce((a, r) => a + r.t, 0);
+  let slab = Math.round(num(state.slab)); if (!(slab > 0)) slab = 30000;
+  const slabs = Math.max(0, Math.floor(B / slab)), bal = B - slabs * slab;
+  return {month: monthLabel(state.month) || 'Month', supplier: clean(state.supplier) || 'Supplier', slab, rows, B, G, T, slabs, bal,
+    addr: clean(state.addr), phone: clean(state.phone), gstin: clean(state.gstin).toUpperCase(), supAddr: clean(state.supAddr), supGstin: clean(state.supGstin).toUpperCase()};
+}
+
+/* ---------- statement layout (shared by preview and PDF), units: mm on A4 ---------- */
+const C = {navy:'#1c3553', gold:'#b8923c', gray:'#6b7280', ink:'#111827', line:'#d9e0e7', box:'#d5dbe1', alt:'#eef3f7', tot:'#e8eef3',
+  sum:'#f1f3f5', scalt:'#f6f8fa', winbg:'#e6efe6', win:'#2f6b3a', schd:'#c7d2de', foot:'#4b5563', sign:'#9ca3af', white:'#ffffff'};
+const L = 15, R = 195, W = 180, BOT = 282;
+const COLS = [0, .17, .40, .63, .81, 1].map(f => L + W * f);
+const RW = s => s * 0.35278 * 0.6;
+
+function segs(r, o) {
+  const out = [];
+  for (const p of (typeof r === 'string' ? [{t: r}] : r)) {
+    const b = p.bold ?? o.bold, c = p.color ?? o.color;
+    p.t.split('₹').forEach((s, i) => { if (i) out.push({r: 1, b, c}); if (s) out.push({t: s, b, c}); });
+  }
+  return out;
+}
+function mw(be, r, o) { return segs(r, o).reduce((a, s) => a + (s.r ? RW(o.size) : be.measure(s.t, o.size, s.b)), 0); }
+function T(be, r, x, y, o) {
+  const ss = segs(r, o), w = mw(be, r, o);
+  let cx = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+  for (const s of ss) {
+    if (s.r) { be.rupee(cx, y, o.size, s.b, s.c); cx += RW(o.size); }
+    else { be.text(s.t, cx, y, o.size, s.b, s.c); cx += be.measure(s.t, o.size, s.b); }
+  }
+}
+function wrap(be, str, max, o) {
+  const lines = []; let cur = '';
+  for (const w of str.split(/\s+/)) { if (!w) continue; const t = cur ? cur + ' ' + w : w; if (cur && mw(be, t, o) > max) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur);
+  return lines;
+}
+const wrapLines = (be, text, max, o, cap) => String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).flatMap(s => wrap(be, s, max, o)).slice(0, cap);
+
+function thead(be, y) {
+  be.rect(L, y, W, 8.6, C.navy);
+  for (let i = 1; i < 5; i++) be.line(COLS[i], y, COLS[i], y + 8.6, C.white, 0.25);
+  ['Date', 'Invoice No.', 'Basic Amount (₹)', 'GST 18% (₹)', 'Invoice Total (₹)'].forEach((s, i) =>
+    T(be, s, i < 2 ? COLS[i] + 2 : COLS[i + 1] - 2, y + 5.45, {size: 9, bold: 1, color: C.white, align: i < 2 ? 'left' : 'right'}));
+  return y + 8.6;
+}
+function trow(be, r, i, y) {
+  const h = 7.45, o = {size: 9, color: C.ink}, by = y + 4.85;
+  if (i % 2) be.rect(L, y, W, h, C.alt);
+  be.line(L, y + h, R, y + h, C.line, 0.2);
+  for (const x of COLS) be.line(x, y, x, y + h, C.line, 0.2);
+  T(be, r.date, COLS[0] + 2, by, o);
+  T(be, r.inv, COLS[1] + 2, by, o);
+  T(be, inr(r.b), COLS[3] - 2, by, {...o, align: 'right'});
+  T(be, inr(r.g), COLS[4] - 2, by, {...o, align: 'right'});
+  T(be, inr(r.t), COLS[5] - 2, by, {...o, align: 'right'});
+  return y + h;
+}
+function draw(be, d) {
+  const SUP = d.supplier.toUpperCase();
+  let pg = 1;
+  const foot = () => {
+    be.line(L, 287, R, 287, C.gold, 0.28);
+    T(be, 'KIRAN BATTERIES' + (d.gstin ? '  |  GSTIN ' + d.gstin : '') + '  |  ' + d.month + ' Statement', L, 292.3, {size: 7.8, color: C.foot});
+    T(be, 'Page ' + pg, R, 292.3, {size: 7.8, color: C.foot, align: 'right'});
+  };
+  const next = () => { foot(); be.page(); pg++; return 15; };
+  be.page();
+
+  // letterhead: name + GSTIN on the left, tagline + address on the right
+  T(be, 'KIRAN BATTERIES', L, 22, {size: 25, bold: 1, color: C.navy});
+  let ly = 22;
+  if (d.gstin) { ly = 28.2; T(be, [{t: 'GSTIN: ', color: C.gray}, {t: d.gstin}], L, ly, {size: 9.5, bold: 1, color: C.navy}); }
+  T(be, 'BATTERY • INVERTER • POWER SOLUTIONS', R, 16.3, {size: 9, bold: 1, color: C.gray, align: 'right'});
+  let ry = 16.3;
+  const ao = {size: 9, color: C.gray, align: 'right'};
+  for (const l of wrapLines(be, d.addr, 80, ao, 4)) { ry += 4.6; T(be, l, R, ry, ao); }
+  if (d.phone) { ry += 4.6; T(be, [{t: 'Phone: ', bold: 1}, {t: d.phone}], R, ry, ao); }
+  const rule = Math.max(27.8, ly + 4.2, ry + 4.4);
+  be.line(L, rule, R, rule, C.gold, 0.78);
+
+  let y = rule + 14.2;
+  T(be, 'MATERIAL RECEIVED & ' + SUP + ' SCHEME STATEMENT', 105, y, {size: 14.5, bold: 1, color: C.navy, align: 'center'});
+
+  if (d.supAddr || d.supGstin) {
+    // details box: statement period | supplier name, address, GSTIN
+    const top = y + 5, split = L + W * 0.32, lx = L + 3, rx = split + 4;
+    const lines = wrapLines(be, d.supAddr, R - rx - 3, {size: 8.6}, 4);
+    const h = Math.max(16, 5.2 + 5 + lines.length * 4.3 + (d.supGstin ? 4.6 : 0) + 3.8);
+    be.rect(L, top, W, h, C.sum, C.box, 0.25);
+    be.line(split, top + 2.5, split, top + h - 2.5, C.box, 0.25);
+    T(be, 'Statement period', lx, top + 5.2, {size: 7.8, bold: 1, color: C.gray});
+    T(be, d.month, lx, top + 10.2, {size: 10, bold: 1, color: C.navy});
+    let r = top + 5.2;
+    T(be, 'Supplier', rx, r, {size: 7.8, bold: 1, color: C.gray});
+    r += 5; T(be, d.supplier, rx, r, {size: 10, bold: 1, color: C.navy});
+    for (const l of lines) { r += 4.3; T(be, l, rx, r, {size: 8.6, color: C.ink}); }
+    if (d.supGstin) { r += 4.6; T(be, [{t: 'GSTIN: ', color: C.gray}, {t: d.supGstin}], rx, r, {size: 8.6, bold: 1, color: C.ink}); }
+    y = top + h + 4.5;
+  } else {
+    y += 7;
+    T(be, [{t: 'Period: ', bold: 1}, {t: d.month + '      '}, {t: 'Supplier: ', bold: 1}, {t: d.supplier}], 105, y, {size: 9.5, color: C.ink, align: 'center'});
+    y += 4.7;
+  }
+
+  // invoice table
+  y = thead(be, y);
+  d.rows.forEach((r, i) => { if (y + 7.45 > BOT) y = thead(be, next()); y = trow(be, r, i, y); });
+  if (y + 8.6 > BOT) y = thead(be, next());
+  be.rect(L, y, W, 8.6, C.tot);
+  be.line(L, y, R, y, C.gold, 0.42);
+  const to = {size: 9, bold: 1, color: C.navy};
+  T(be, 'TOTAL', COLS[1] + 2, y + 5.45, to);
+  T(be, inr(d.B), COLS[3] - 2, y + 5.45, {...to, align: 'right'});
+  T(be, inr(d.G), COLS[4] - 2, y + 5.45, {...to, align: 'right'});
+  T(be, inr(d.T), COLS[5] - 2, y + 5.45, {...to, align: 'right'});
+  y += 8.6;
+
+  // summary strip
+  if (y + 18.8 > BOT) y = next() - 4.2;
+  y += 4.2;
+  be.rect(L, y, W, 14.6, C.sum, C.box, 0.25);
+  const sx = [0, .33, .55, .77].map(f => L + W * f + 2), k = {size: 9, bold: 1, color: C.gray}, v = {size: 9, color: C.gray};
+  T(be, 'GST-inclusive invoice summary', sx[0], y + 7.4, k);
+  T(be, 'GST back-calculated at 18%', sx[0], y + 11.2, {size: 7.8, color: C.gray});
+  T(be, 'Basic value', sx[1], y + 7.4, k); T(be, '₹ ' + inr(d.B), sx[1], y + 11.2, v);
+  T(be, 'GST @ 18%', sx[2], y + 7.4, k); T(be, '₹ ' + inr(d.G), sx[2], y + 11.2, v);
+  T(be, 'Invoice total', sx[3], y + 5.6, k); T(be, '₹ ' + inr(d.T), sx[3], y + 11.4, {size: 13.5, bold: 1, color: C.navy});
+  y += 14.6;
+
+  // scheme block (kept together with its note and signatures)
+  const note = 'Scheme calculation assumes ' + d.supplier + ' grants one trolley for each complete ₹' + inr(d.slab) +
+    ' of eligible basic purchase, excluding GST. The calculation uses the total basic value above. Please confirm eligible product categories and claim conditions with ' + d.supplier + '.';
+  const no = {size: 8.6, color: C.gray}, nl = wrap(be, note, W - 4, no);
+  if (y + 4 + 8.6 + 42.5 + 7 + (nl.length - 1) * 4.3 + 14.4 + 7.5 > BOT) y = next() - 4;
+  y += 4;
+  const top = y, lw = W * 0.375;
+  be.rect(L, y, W, 8.6, C.navy);
+  T(be, SUP + ' ' + d.month.split(' ')[0].toUpperCase() + ' SCHEME', L + 2, y + 5.45, {size: 9, bold: 1, color: C.schd});
+  y += 8.6;
+  const one = d.slabs === 1;
+  [['Scheme qualification', '1 free trolley for every ₹' + inr(d.slab) + ' basic purchase', 'alt'],
+   ['Eligible basic purchase', '₹ ' + inr(d.B), ''],
+   ['Calculation', '₹ ' + inr(d.B) + ' ÷ ₹' + inr(d.slab) + ' = ' + d.slabs + ' complete slab' + (one ? '' : 's'), 'alt'],
+   ['Free trolleys earned', d.slabs + ' TROLLEY' + (one ? '' : 'S'), 'win'],
+   ['Balance basic purchase', '₹ ' + inr(d.bal) + ' (towards next slab)', 'alt']].forEach(([a, b, s]) => {
+    const win = s === 'win';
+    if (s) be.rect(L, y, W, 8.5, win ? C.winbg : C.scalt);
+    be.line(L, y, R, y, C.line, 0.2);
+    be.line(L + lw, y, L + lw, y + 8.5, C.line, 0.2);
+    T(be, a, L + 2, y + 5.3, {size: 9.5, bold: 1, color: win ? C.win : C.navy});
+    T(be, b, L + lw + 2, y + 5.3, {size: 9.5, bold: win ? 1 : 0, color: win ? C.win : C.ink});
+    y += 8.5;
+  });
+  be.rect(L, top, W, y - top, null, C.box, 0.25);
+
+  y += 7;
+  nl.forEach((l, i) => T(be, l, L + 2, y + i * 4.3, no));
+  y += (nl.length - 1) * 4.3 + 14.4;
+  T(be, 'Prepared By', 47.6, y, {size: 9, color: C.gray, align: 'center'});
+  T(be, 'Authorized Signatory', 161.6, y, {size: 9, color: C.gray, align: 'center'});
+  be.line(28.6, y + 6.8, 66.6, y + 6.8, C.sign, 0.25);
+  be.line(142.6, y + 6.8, 180.6, y + 6.8, C.sign, 0.25);
+  foot();
+  return pg;
+}
+
+/* ---------- preview backend: canvas ---------- */
+function canvasBE(host, cssW) {
+  const pw = Math.round(cssW * Math.min(window.devicePixelRatio || 1, 2)), s = pw / 210;
+  let n = 0, ctx;
+  const font = (size, b) => { ctx.font = (b ? 700 : 400) + ' ' + (size * 0.35278 * s) + 'px Helvetica, Arial, sans-serif'; };
+  const measure = (t, size, b) => { font(size, b); return ctx.measureText(t).width / s; };
+  return {
+    page() {
+      let cv = host.children[n];
+      if (!cv) { cv = document.createElement('canvas'); host.append(cv); }
+      cv.width = pw; cv.height = Math.round(pw * 297 / 210);
+      cv.setAttribute('aria-label', 'Statement preview, page ' + (n + 1));
+      ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.textBaseline = 'alphabetic';
+      n++;
+    },
+    done() { while (host.children.length > n) host.lastElementChild.remove(); },
+    rect(x, y, w, h, f, st, lw) {
+      if (f) { ctx.fillStyle = f; ctx.fillRect(x * s, y * s, w * s, h * s); }
+      if (st) { ctx.strokeStyle = st; ctx.lineWidth = Math.max(lw * s, 1); ctx.strokeRect(x * s, y * s, w * s, h * s); }
+    },
+    line(x1, y1, x2, y2, c, lw) { ctx.strokeStyle = c; ctx.lineWidth = Math.max(lw * s, 0.8); ctx.beginPath(); ctx.moveTo(x1 * s, y1 * s); ctx.lineTo(x2 * s, y2 * s); ctx.stroke(); },
+    measure,
+    text(t, x, y, size, b, c) { font(size, b); ctx.fillStyle = c; ctx.fillText(t, x * s, y * s); },
+    rupee(x, y, size, b, c) { const w = measure('₹', size, b); ctx.fillStyle = c; ctx.fillText('₹', (x + (RW(size) - w) / 2) * s, y * s); }
+  };
+}
+
+/* ---------- download backend: jsPDF (vector text; the rupee sign is placed as a sharp image) ---------- */
+const glyphs = {};
+function glyph(ch, b, c) {
+  const key = 'g' + ch.charCodeAt(0) + (b ? 'b' : 'n') + c.slice(1);
+  if (glyphs[key]) return glyphs[key];
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), f = (b ? 700 : 400) + ' 200px Helvetica, Arial, sans-serif';
+  x.font = f;
+  const m = x.measureText(ch), pad = 4;
+  const l = Math.ceil(m.actualBoundingBoxLeft), r = Math.ceil(m.actualBoundingBoxRight);
+  const asc = Math.ceil(m.actualBoundingBoxAscent), desc = Math.ceil(m.actualBoundingBoxDescent);
+  cv.width = l + r + pad * 2; cv.height = asc + desc + pad * 2;
+  x.font = f; x.fillStyle = c; x.fillText(ch, pad + l, pad + asc);
+  return glyphs[key] = {url: cv.toDataURL('image/png'), w: cv.width, h: cv.height, iw: l + r, asc, pad, key};
+}
+function pdfBE() {
+  const doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4', compress: true});
+  let n = 0;
+  const font = (size, b) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(size); };
+  return {
+    doc,
+    page() { if (n++) doc.addPage(); },
+    done() {},
+    rect(x, y, w, h, f, st, lw) {
+      if (f) doc.setFillColor(f);
+      if (st) { doc.setDrawColor(st); doc.setLineWidth(lw); }
+      doc.rect(x, y, w, h, f && st ? 'FD' : f ? 'F' : 'S');
+    },
+    line(x1, y1, x2, y2, c, lw) { doc.setDrawColor(c); doc.setLineWidth(lw); doc.line(x1, y1, x2, y2); },
+    measure(t, size, b) { font(size, b); return doc.getTextWidth(t); },
+    text(t, x, y, size, b, c) { font(size, b); doc.setTextColor(c); doc.text(t, x, y); },
+    rupee(x, y, size, b, c) {
+      const g = glyph('₹', b, c), k = size * 0.35278 / 200;
+      doc.addImage(g.url, 'PNG', x + RW(size) / 2 - (g.pad + g.iw / 2) * k, y - (g.pad + g.asc) * k, g.w * k, g.h * k, g.key, 'FAST');
+    }
+  };
+}
+
+/* ---------- preview ---------- */
+let raf = 0, lastW = 0;
+function paint() {
+  const host = $('paper'), w = host.clientWidth;
+  if (!w) return;
+  const be = canvasBE(host, w), n = draw(be, data());
+  be.done();
+  $('pages').textContent = n > 1 ? n + ' pages, A4' : '1 page, A4';
+}
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+const paperRO = new ResizeObserver(() => { const w = $('paper').clientWidth; if (w !== lastW) { lastW = w; schedule(); } });
+paperRO.observe($('paper'));
+
+/* ---------- form ---------- */
+const rowHTML = (r, i) => `<tr data-id="${r.id}">
+  <td class="no">${i + 1}</td>
+  <td><input id="r${r.id}-date" data-k="date" type="date" value="${esc(r.date)}" aria-label="Row ${i + 1} date"></td>
+  <td><input id="r${r.id}-inv" data-k="inv" type="text" autocomplete="off" value="${esc(r.inv)}" aria-label="Row ${i + 1} invoice number"></td>
+  <td class="n"><input id="r${r.id}-basic" data-k="basic" type="text" inputmode="decimal" value="${esc(r.basic)}" aria-label="Row ${i + 1} basic amount"></td>
+  <td class="n"><input id="r${r.id}-total" data-k="total" type="text" inputmode="decimal" value="${esc(r.total)}" aria-label="Row ${i + 1} invoice total"></td>
+  <td class="calc n" id="r${r.id}-gst"></td>
+  <td class="x"><button class="del" type="button" data-del="${r.id}" aria-label="Remove row ${i + 1}" title="Remove row">×</button></td>
+</tr>`;
+
+function rowInfo(r) {
+  const o = $('r' + r.id + '-gst'), t = $('r' + r.id + '-total');
+  if (!o) return;
+  const c = calc(r), b = num(r.basic);
+  t.placeholder = Number.isFinite(b) ? inr(Math.round(b) * 1.18) : '';
+  o.textContent = c ? inr(c.g) : '—';
+  o.classList.toggle('bad', !!warnOf(r));
+}
+function renderRows() {
+  $('rows').innerHTML = state.rows.map(rowHTML).join('');
+  state.rows.forEach(rowInfo);
+}
+function checks() {
+  const out = [];
+  state.rows.forEach((r, i) => { const m = warnOf(r); if (m) out.push('Row ' + (i + 1) + (r.inv ? ' (' + esc(r.inv) + ')' : '') + ': ' + esc(m)); });
+  $('checks').innerHTML = out.length ? '<ul>' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>'
+    : state.rows.some(r => calc(r)) ? '<p>Every row adds up: GST is 18% of the basic amount.</p>' : '';
+}
+function gstHint(id) {
+  const v = state[id] || '', h = $(id + '-hint');
+  const ok = GST_RE.test(v);
+  h.textContent = !v ? (id === 'gstin' ? 'Printed under the business name.' : 'Printed with the supplier details.')
+    : ok ? 'Looks right.' : v.length !== 15 ? 'A GSTIN has 15 characters. This has ' + v.length + '.' : 'Check this GSTIN. The format looks wrong.';
+  h.className = 'hint' + (v ? (ok ? ' good' : ' bad') : '');
+}
+function keys(d) {
+  $('keys').innerHTML =
+    `<div><small>Basic value</small><b>₹${inr(d.B)}</b></div>` +
+    `<div><small>GST 18%</small><b>₹${inr(d.G)}</b></div>` +
+    `<div class="tot"><small>Invoice total</small><b>₹${inr(d.T)}</b></div>` +
+    `<div class="win"><small>Free trolleys earned</small><b>${d.slabs}</b><span>₹${inr(d.bal)} towards the next slab</span></div>`;
+  $('fB').textContent = inr(d.B); $('fT').textContent = inr(d.T); $('fG').textContent = inr(d.G);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function refresh() {
+  const d = data();
+  keys(d);
+  checks();
+  $('count').textContent = '(' + d.rows.length + ')';
+  $('undo').disabled = !undo.length;
+  schedule();
+  save();
+}
+function renderAll() {
+  for (const k of FIELDS) $(k).value = state[k] || '';
+  gstHint('gstin'); gstHint('supGstin');
+  renderRows();
+  refresh();
+}
+function push() { undo.push(JSON.stringify(state)); if (undo.length > 30) undo.shift(); }
+function addRow(focus) {
+  const last = state.rows[state.rows.length - 1], id = state.next++;
+  state.rows.push({id, date: last ? last.date : (state.month ? state.month + '-01' : ''), inv: '', basic: '', total: ''});
+  renderRows(); refresh();
+  if (focus) $('r' + id + '-' + focus).focus();
+}
+
+$('rows').addEventListener('input', e => {
+  const el = e.target, row = el.closest('tr[data-id]');
+  if (!row || !el.dataset.k) return;
+  const r = state.rows.find(x => String(x.id) === row.dataset.id);
+  if (!r) return;
+  r[el.dataset.k] = el.value;
+  rowInfo(r); refresh();
+});
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]');
+  if (!b) return;
+  push();
+  state.rows = state.rows.filter(x => String(x.id) !== b.dataset.del);
+  renderRows(); refresh();
+  msg('Row removed. Use Undo to bring it back.');
+});
+$('rows').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.dataset.k) return;
+  e.preventDefault();
+  const row = e.target.closest('tr[data-id]'), nx = row.nextElementSibling, k = e.target.dataset.k;
+  if (nx) $('r' + nx.dataset.id + '-' + k).focus();
+  else addRow(k === 'date' ? 'date' : 'inv');
+});
+for (const k of FIELDS) $(k).addEventListener('input', e => {
+  state[k] = /gstin/i.test(k) ? e.target.value.toUpperCase().replace(/\s+/g, '') : e.target.value;
+  if (/gstin/i.test(k)) gstHint(k);
+  refresh();
+});
+$('add').addEventListener('click', () => addRow('inv'));
+$('sort').addEventListener('click', () => {
+  push();
+  state.rows.sort((a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')));
+  renderRows(); refresh();
+});
+$('undo').addEventListener('click', () => {
+  if (!undo.length) return;
+  state = JSON.parse(undo.pop());
+  renderAll();
+  msg('Undone.');
+});
+$('newm').addEventListener('click', () => {
+  push();
+  let [y, m] = String(state.month || '').split('-').map(Number);
+  if (!y || !m) { const t = new Date(); y = t.getFullYear(); m = t.getMonth() + 1; }
+  const nm = m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0');
+  state.month = nm;
+  state.rows = [{id: state.next++, date: nm + '-01', inv: '', basic: '', total: ''}];
+  renderAll();
+  msg('Started ' + monthLabel(nm) + '. Your GSTIN and addresses are kept. Undo brings back the previous month.');
+  $('r' + state.rows[0].id + '-inv').focus();
+});
+
+/* ---------- download ---------- */
+const hasClaude = !!(window.claude && typeof window.claude.use === 'function');
+const dlP = hasClaude ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+const fname = d => ('Kiran_Batteries_' + d.month + '_GST_and_' + d.supplier + '_Scheme').replace(/[^A-Za-z0-9-]+/g, '_') + '.pdf';
+async function download() {
+  if (!window.jspdf) { msg('The PDF maker is still loading. Try again in a moment.'); return; }
+  const d = data();
+  if (!d.rows.length) { msg('Add at least one invoice with a basic amount first.'); return; }
+  let blob;
+  try { const be = pdfBE(); draw(be, d); blob = be.doc.output('blob'); }
+  catch (e) { msg('Could not build the PDF: ' + (e && e.message)); return; }
+  const name = fname(d);
+  if (hasClaude) {
+    const dl = await dlP;
+    if (!dl) { msg('Saving files is not available in this view. Open this page in Claude to download the PDF.'); return; }
+    try { await dl.save({filename: name, data: blob}); msg('Saved ' + name); }
+    catch (e) { msg(e && e.code === 'declined' ? 'Download cancelled.' : 'Could not save the PDF (' + ((e && (e.message || e.code)) || 'unknown error') + ').'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  msg('Downloaded ' + name);
+}
+$('dl1').addEventListener('click', download);
+$('dl2').addEventListener('click', download);
+
+/* ---------- start ---------- */
+function start(h) {
+  let s = h && h.state;
+  if (!valid(s)) { try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } }
+  if (!valid(s)) s = JSON.parse(JSON.stringify(DEF));
+  state = {...SETTINGS, ...s};
+  renderAll();
+  window.claude?.hot?.snapshot?.(() => ({state}));
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
